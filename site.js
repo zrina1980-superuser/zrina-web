@@ -20,9 +20,12 @@
   }
   
   function updateToggleButton(isDark) {
+    const isEnglish = document.documentElement.lang === "en";
+    const lightLabel = isEnglish ? "Switch to light theme" : "Prebacite na svjetlu temu";
+    const darkLabel = isEnglish ? "Switch to dark theme" : "Prebacite na tamnu temu";
     document.querySelectorAll(".theme-toggle").forEach(toggle => {
       toggle.classList.toggle("dark", isDark);
-      toggle.setAttribute("aria-label", isDark ? "Prebacite na svjetlu temu" : "Prebacite na tamnu temu");
+      toggle.setAttribute("aria-label", isDark ? lightLabel : darkLabel);
     });
   }
   
