@@ -249,6 +249,10 @@ ${jsonLd ? `  <script type="application/ld+json">${JSON.stringify(jsonLd)}</scri
 }
 
 function topbar(c, prefix, homeHref, suggestHref, altHref) {
+  const themeToggleAria = c.lang === "hr" ? "Prebacite na svjetlu temu" : "Switch to light theme";
+  const themeToggleTitle = c.lang === "hr" ? "Prebacite temu" : "Switch theme";
+  const themeLabelText = c.lang === "hr" ? "Tamna tema" : "Dark theme";
+  
   return `<header class="topbar has-mobile-menu">
     <a class="brand" href="${homeHref}"><img src="${prefix}assets/brand/zrinaapp_min.png" alt="" width="32" height="32"><span>zrina<b>.app</b></span></a>
     <nav class="nav" aria-label="${c.lang === "hr" ? "Glavna navigacija" : "Main navigation"}">
@@ -260,6 +264,10 @@ function topbar(c, prefix, homeHref, suggestHref, altHref) {
       <a class="nav-cta" href="${homeHref}#kontakt">${c.nav.contact}</a>
       <a class="lang-link" href="${altHref}" hreflang="${c.lang === "hr" ? "en" : "hr"}" title="${c.altLang.title}">${c.altLang.label}</a>
     </nav>
+    <button class="theme-toggle" aria-label="${themeToggleAria}" title="${themeToggleTitle}">
+      <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
     <div class="mobile-nav">
       <a class="mobile-contact" href="${homeHref}#kontakt">${c.nav.contact}</a>
       <details class="mobile-menu">
@@ -272,6 +280,9 @@ function topbar(c, prefix, homeHref, suggestHref, altHref) {
           <a href="${suggestHref}">${c.nav.suggest}</a>
           <a href="${homeHref}#kontakt">${c.nav.contact}</a>
           <a href="${altHref}" hreflang="${c.lang === "hr" ? "en" : "hr"}">${c.altLang.title} <span aria-hidden="true">↗</span></a>
+          <button class="theme-toggle theme-toggle-mobile" aria-label="${themeToggleAria}" title="${themeToggleTitle}">
+            <span class="theme-label">${themeLabelText}</span>
+          </button>
         </nav>
       </details>
     </div>
