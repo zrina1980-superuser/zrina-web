@@ -23,9 +23,17 @@
     const isEnglish = document.documentElement.lang === "en";
     const lightLabel = isEnglish ? "Switch to light theme" : "Prebacite na svjetlu temu";
     const darkLabel = isEnglish ? "Switch to dark theme" : "Prebacite na tamnu temu";
+    const lightText = isEnglish ? "Light theme" : "Svjetla tema";
+    const darkText = isEnglish ? "Dark theme" : "Tamna tema";
+    
     document.querySelectorAll(".theme-toggle").forEach(toggle => {
       toggle.classList.toggle("dark", isDark);
       toggle.setAttribute("aria-label", isDark ? lightLabel : darkLabel);
+      
+      const label = toggle.querySelector(".theme-label");
+      if (label) {
+        label.textContent = isDark ? lightText : darkText;
+      }
     });
   }
   
