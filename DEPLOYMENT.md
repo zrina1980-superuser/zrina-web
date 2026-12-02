@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> **Before deploying**: Make sure you understand the [Build Process & dist/ Folder Management](./BUILD_PROCESS.md). The `/dist` folder is **generated** and must never be edited manually!
+
 ## Automatic Deployment
 
 This project is automatically deployed to Cloudflare Pages using GitHub Actions workflows.
@@ -99,6 +101,15 @@ The `npm run build` command runs:
 5. `scripts/build-blog.js` - Blog index and articles
 6. `scripts/build-qr.js` - QR codes
 7. `scripts/build-dist.js` - Final distribution
+
+> **IMPORTANT**: This generates the `/dist` folder which is then deployed to production. Never edit files in `/dist` directly! See [BUILD_PROCESS.md](./BUILD_PROCESS.md) for detailed explanation.
+
+**Always run this locally before pushing:**
+```bash
+npm run build
+# Then verify dist/ folder contains your changes
+# Then commit and push
+```
 
 ## Blog Publishing
 

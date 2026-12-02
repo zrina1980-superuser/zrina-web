@@ -1,5 +1,7 @@
 # Architecture
 
+> **Note**: For detailed information about the build process, source vs. generated files, and troubleshooting, see [BUILD_PROCESS.md](./BUILD_PROCESS.md).
+
 ## Project Structure
 
 ```
