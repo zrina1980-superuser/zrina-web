@@ -6,7 +6,7 @@
 
   const link = document.createElement("a");
   link.className = "portfolio-return";
-  link.href = "../index.html";
+  link.href = "../";
   const mobileView = window.matchMedia("(max-width: 520px)");
 
   const updateLabel = () => {

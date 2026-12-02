@@ -39,6 +39,8 @@ The JSON tool formats source tokens directly so large number spellings, duplicat
 
 The HostVitals DNS guide uses the extensionless URL `/hostvitals/guides/flush-dns`: Cloudflare redirects its `.html` URL to that address. Keep its canonical, sitemap entry and internal links aligned. Run `node --test tests/flush-dns-guide.test.cjs` to check these signals and guide navigation.
 
+Use extensionless URLs for internal HTML links, canonical and Open Graph URLs, and sitemap entries. Directory index URLs end in `/`; standalone HTML pages do not. Update sitemap `lastmod` when a page changes. After building, run `node --test tests/seo.test.cjs tests/blog-languages.test.cjs` to check the published SEO signals.
+
 The CIDR calculator recognizes selected IPv4 address types but does not determine reachability; /31 host counts assume a point-to-point link. Download calculator presets use decimal units and select the decimal convention. Run `node --test tests/calculators.test.cjs` for calculator regression tests.
 
 The UUID Inspector decodes UUID/ULID/ObjectId and selected Snowflake identifiers in the browser. The Network Planner supports IPv4/IPv6 CIDRs, overlap and gap checks, aligned next-subnet selection, VLSM, CSV export, and share links; share links include the entered address plan.

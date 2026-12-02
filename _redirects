@@ -27,8 +27,10 @@
 /radio/project /radio/ 301
 /tv/project.html /tv/ 301
 /tv/project /tv/ 301
-/hostvitals/privacy.html /tools/privacy.html 301
-/hostvitals/terms.html /tools/terms.html 301
+/hostvitals/privacy.html /tools/privacy 301
+/hostvitals/privacy /tools/privacy 301
+/hostvitals/terms.html /tools/terms 301
+/hostvitals/terms /tools/terms 301
 /share-card.png /assets/portfolio/share-card.png 301
 /zrinaapp_min.png /assets/brand/zrinaapp_min.png 301
 /zrinaapp_new.png /assets/brand/zrinaapp_new.png 301

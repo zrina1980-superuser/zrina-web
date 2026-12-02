@@ -553,6 +553,29 @@ async function buildCard(post, language = "hr") {
     .toFile(path.join(root, "assets", "share-cards", "blog", `${post.slug}.png`));
 }
 
+function updateBlogSitemap(sitemap, publishedPosts) {
+  const blogLastmods = new Map(
+    [...sitemap.matchAll(/<url><loc>(https:\/\/zrina\.app\/(?:en\/)?blog\/[^<]*)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)]
+      .filter((match) => match[2])
+      .map((match) => [match[1], match[2]])
+  );
+  const withoutBlogPosts = sitemap.replace(
+    /^[ \t]*<url><loc>https:\/\/zrina\.app\/(?:en\/)?blog\/(?:[^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>\r?\n/gm,
+    ""
+  );
+  const blogUrls = [
+    `${site}/blog/`,
+    ...publishedPosts.map((post) => `${site}/blog/${post.slug}/`),
+    `${site}/en/blog/`,
+    ...publishedPosts.map((post) => `${site}/en/blog/${postForLanguage(post, "en").slug}/`)
+  ].map((url) => `  <url><loc>${url}</loc>${blogLastmods.has(url) ? `<lastmod>${blogLastmods.get(url)}</lastmod>` : ""}</url>`).join("\n");
+  const insertionPoint = /  <url><loc>https:\/\/zrina\.app\/en\/suggest\/<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/;
+  if (!insertionPoint.test(withoutBlogPosts)) {
+    throw new Error("Cannot add blog URLs to sitemap: expected insertion point is missing.");
+  }
+  return withoutBlogPosts.replace(insertionPoint, (entry) => `${entry}\n${blogUrls}`);
+}
+
 async function main() {
   const articleDir = path.join(root, "blog");
   const englishDir = path.join(root, "en", "blog");
@@ -584,24 +607,9 @@ async function main() {
     await buildCard(englishPost, "en");
   }
   const sitemapPath = path.join(root, "sitemap.xml");
-  const sitemap = fs.readFileSync(sitemapPath, "utf8");
-  const withoutBlogPosts = sitemap.replace(
-    /^\s*<url><loc>https:\/\/zrina\.app\/(?:en\/)?blog\/(?:[^<]*)<\/loc><\/url>\r?\n/gm,
-    ""
-  );
-  const blogUrls = [
-    `${site}/blog/`,
-    ...publishedPosts.map((post) => `${site}/blog/${post.slug}/`),
-    `${site}/en/blog/`,
-    ...publishedPosts.map((post) => `${site}/en/blog/${postForLanguage(post, "en").slug}/`)
-  ].map((url) => `  <url><loc>${url}</loc></url>`).join("\n");
-  const insertionPoint = "  <url><loc>https://zrina.app/en/suggest/</loc></url>";
-  if (!withoutBlogPosts.includes(insertionPoint)) {
-    throw new Error("Cannot add blog URLs to sitemap: expected insertion point is missing.");
-  }
   fs.writeFileSync(
     sitemapPath,
-    withoutBlogPosts.replace(insertionPoint, `${insertionPoint}\n${blogUrls}`),
+    updateBlogSitemap(fs.readFileSync(sitemapPath, "utf8"), publishedPosts),
     "utf8"
   );
   const overviewSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#091322"/><stop offset="1" stop-color="#14213a"/></linearGradient></defs><rect width="1200" height="630" fill="#050811"/><rect x="36" y="34" width="1128" height="562" rx="8" fill="url(#g)"/><circle cx="1010" cy="100" r="230" fill="#00f0ff" opacity=".1"/><text x="92" y="135" fill="#00f0ff" font-family="Arial,sans-serif" font-size="28" font-weight="700">zrina.app</text><text x="92" y="275" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="68" font-weight="700">Bilješke</text><text x="92" y="345" fill="#c3ceda" font-family="Arial,sans-serif" font-size="30">Ideje, alati i aplikacije iz stvarnog života.</text><rect x="92" y="450" width="180" height="4" fill="#00f0ff"/></svg>`);
@@ -612,7 +620,7 @@ async function main() {
   console.log(`Generated blog index, ${publishedPosts.length} published articles and share cards.`);
 }
 
-module.exports = { getPublishedPosts, getTodayInZagreb, posts, postForLanguage, article, indexPage };
+module.exports = { getPublishedPosts, getTodayInZagreb, posts, postForLanguage, article, indexPage, updateBlogSitemap };
 
 if (require.main === module) {
   main().catch((error) => {

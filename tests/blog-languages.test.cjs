@@ -2,10 +2,26 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { posts, postForLanguage, article, indexPage, getPublishedPosts } = require("../scripts/build-blog");
+const { posts, postForLanguage, article, indexPage, getPublishedPosts, updateBlogSitemap } = require("../scripts/build-blog");
 
 const root = path.join(__dirname, "..");
 const site = "https://zrina.app";
+
+test("sitemap rebuild preserves blog lastmod and supports a dated insertion point", () => {
+  const post = posts[0];
+  const hr = `${site}/blog/${post.slug}/`;
+  const en = `${site}/en/blog/${postForLanguage(post, "en").slug}/`;
+  const sitemap = `<urlset>
+  <url><loc>${site}/en/suggest/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>${hr}</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>${en}</loc><lastmod>2026-11-30</lastmod></url>
+</urlset>`;
+  const updated = updateBlogSitemap(sitemap, [post]);
+  assert.ok(updated.includes(`<loc>${hr}</loc><lastmod>2026-12-02</lastmod>`));
+  assert.ok(updated.includes(`<loc>${en}</loc><lastmod>2026-11-30</lastmod>`));
+  assert.ok(updated.includes(`<loc>${site}/en/suggest/</loc><lastmod>2026-12-01</lastmod>`));
+  assert.equal(updateBlogSitemap(updated, [post]), updated);
+});
 
 test("each article links to its matching translation with localised metadata", () => {
   const slugs = new Set();

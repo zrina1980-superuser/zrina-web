@@ -53,7 +53,7 @@ const pageCards = {
 const privacyPages = [
   {
     file: "drone-logbook/privacy.html",
-    canonical: "https://zrina.app/drone-logbook/privacy.html",
+    canonical: "https://zrina.app/drone-logbook/privacy",
     title: "DroneLogbook · Privatnost / Privacy",
     description: "Saznaj kako DroneLogbook obrađuje podatke o računu, letovima, održavanju i dokumentima.",
     image: "https://zrina.app/drone-logbook/share-card.png",
@@ -63,7 +63,7 @@ const privacyPages = [
   },
   {
     file: "teka/privacy.html",
-    canonical: "https://zrina.app/teka/privacy.html",
+    canonical: "https://zrina.app/teka/privacy",
     title: "Mamina Teka · Privatnost / Privacy",
     description: "Saznaj kako Mamina Teka obrađuje recepte, slike rukopisa, obiteljske podatke i AI zahtjeve.",
     image: "https://zrina.app/teka/share-card.png",
@@ -73,7 +73,7 @@ const privacyPages = [
   },
   {
     file: "hostvitals/privacy.html",
-    canonical: "https://zrina.app/tools/privacy.html",
+    canonical: "https://zrina.app/tools/privacy",
     title: "Tools Privacy Policy · zrina.app",
     description: "Privacy information for the browser-based utilities published by zrina.app.",
     image: "https://zrina.app/assets/share-cards/tools/tools-privacy.png",
@@ -83,7 +83,7 @@ const privacyPages = [
   },
   {
     file: "hostvitals/terms.html",
-    canonical: "https://zrina.app/tools/terms.html",
+    canonical: "https://zrina.app/tools/terms",
     title: "Tools Terms of Use · zrina.app",
     description: "Terms for the browser-based utilities published by zrina.app.",
     image: "https://zrina.app/assets/share-cards/tools/tools-terms.png",

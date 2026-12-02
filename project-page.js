@@ -200,8 +200,8 @@
       document.getElementById("page-privacy-title").textContent = labels.privacy;
       document.getElementById("contact-title").textContent = labels.contactTitle;
       document.getElementById("contact-text").textContent = labels.contactText;
-      document.querySelectorAll('a[href$="index.html"]').forEach((link) => {
-        if (link.getAttribute("href").startsWith("../")) link.href = lang === "en" ? "../en/" : "../";
+      document.querySelectorAll('a[href="../"], a[href="../en/"]').forEach((link) => {
+        link.href = lang === "en" ? "../en/" : "../";
       });
       renderCaseStudy(lang, labels);
       renderVideos(lang, labels);

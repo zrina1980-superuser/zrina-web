@@ -1,53 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://zrina.app/</loc></url>
-  <url><loc>https://zrina.app/en/</loc></url>
+  <url><loc>https://zrina.app/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/en/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://zrina.app/predlozi/</loc></url>
   <url><loc>https://zrina.app/en/suggest/</loc></url>
-  <url><loc>https://zrina.app/blog/</loc></url>
+  <url><loc>https://zrina.app/blog/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/blog/od-starog-mini-pc-ja-do-kucnog-servera/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://zrina.app/blog/biljeske-s-terena-gljivarenje/</loc></url>
   <url><loc>https://zrina.app/blog/sto-zabiljeziti-nakon-leta-dronom/</loc></url>
   <url><loc>https://zrina.app/blog/obiteljski-recepti-sacuvati-price/</loc></url>
   <url><loc>https://zrina.app/blog/kako-sam-izgradio-aplikaciju-za-praonicu/</loc></url>
-  <url><loc>https://zrina.app/en/blog/</loc></url>
+  <url><loc>https://zrina.app/en/blog/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/en/blog/from-old-mini-pc-to-home-server/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://zrina.app/en/blog/mushroom-foraging-field-notes/</loc></url>
   <url><loc>https://zrina.app/en/blog/what-to-record-after-a-drone-flight/</loc></url>
   <url><loc>https://zrina.app/en/blog/family-recipes-preserving-the-stories/</loc></url>
   <url><loc>https://zrina.app/en/blog/building-a-car-wash-vehicle-tracking-app/</loc></url>
-  <url><loc>https://zrina.app/gljivobook/</loc></url>
-  <url><loc>https://zrina.app/drone-logbook/</loc></url>
-  <url><loc>https://zrina.app/drone-logbook/privacy.html</loc></url>
-  <url><loc>https://zrina.app/teka/privacy.html</loc></url>
-  <url><loc>https://zrina.app/teka/</loc></url>
-  <url><loc>https://zrina.app/shoplist/</loc></url>
-  <url><loc>https://zrina.app/wood/</loc></url>
-  <url><loc>https://zrina.app/radio/</loc></url>
-  <url><loc>https://zrina.app/tv/</loc></url>
-  <url><loc>https://zrina.app/tools/</loc></url>
-  <url><loc>https://zrina.app/tools/guides/</loc></url>
-  <url><loc>https://zrina.app/tools/guides/cidr-subnetting-explained.html</loc></url>
-  <url><loc>https://zrina.app/tools/guides/cron-time-zones.html</loc></url>
-  <url><loc>https://zrina.app/tools/guides/unix-timestamps-seconds-milliseconds.html</loc></url>
-  <url><loc>https://zrina.app/tools/guides/gb-vs-gib-download-time.html</loc></url>
-  <url><loc>https://zrina.app/hostvitals/</loc></url>
-  <url><loc>https://zrina.app/hostvitals/about.html</loc></url>
-  <url><loc>https://zrina.app/hostvitals/guides/dns-vs-server-outage.html</loc></url>
-  <url><loc>https://zrina.app/hostvitals/guides/flush-dns</loc></url>
-  <url><loc>https://zrina.app/hostvitals/guides/http-status-codes.html</loc></url>
-  <url><loc>https://zrina.app/tools/about.html</loc></url>
-  <url><loc>https://zrina.app/tools/privacy.html</loc></url>
-  <url><loc>https://zrina.app/tools/terms.html</loc></url>
-  <url><loc>https://zrina.app/speedcalc/</loc></url>
-  <url><loc>https://zrina.app/cidr/</loc></url>
-  <url><loc>https://zrina.app/json/</loc></url>
-  <url><loc>https://zrina.app/timestamp/</loc></url>
-  <url><loc>https://zrina.app/cron/</loc></url>
-  <url><loc>https://zrina.app/myip/</loc></url>
-  <url><loc>https://zrina.app/uuid/</loc></url>
-  <url><loc>https://zrina.app/netplanner/</loc></url>
-  <url><loc>https://zrina.app/qr/</loc></url>
-  <url><loc>https://zrina.app/password/</loc></url>
-  <url><loc>https://zrina.app/base64/</loc></url>
-  <url><loc>https://zrina.app/regex/</loc></url>
-  <url><loc>https://zrina.app/unit/</loc></url>
+  <url><loc>https://zrina.app/gljivobook/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/drone-logbook/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/drone-logbook/privacy</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/teka/privacy</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/teka/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/shoplist/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/wood/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/radio/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tv/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/guides/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/guides/cidr-subnetting-explained</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/guides/cron-time-zones</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/guides/unix-timestamps-seconds-milliseconds</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/guides/gb-vs-gib-download-time</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/hostvitals/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/hostvitals/about</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/hostvitals/guides/dns-vs-server-outage</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/hostvitals/guides/flush-dns</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/hostvitals/guides/http-status-codes</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/about</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/privacy</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tools/terms</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/speedcalc/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/cidr/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/json/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/timestamp/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/cron/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/myip/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/uuid/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/netplanner/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/qr/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/password/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/base64/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/regex/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/unit/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/tirehotel/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/carwash/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://zrina.app/alatnica/</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>
