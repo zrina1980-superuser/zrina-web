@@ -26,7 +26,8 @@ zrina-web/
 ├── en/blog/             # Generated blog archive (English)
 ├── projects.json        # Single source of truth for projects
 ├── site.css             # Homepage/blog styles
-├── site.js              # Theme toggle, navigation logic
+├── site.js              # Homepage theme toggle and background animation
+├── navigation.js        # Shared mobile menu behavior
 ├── blog.css             # Blog-specific styling & responsive layout
 ├── project-page.css/js  # Project page styles/scripts
 ├── _headers             # Cloudflare security headers
@@ -56,7 +57,11 @@ zrina-web/
   - `head()`: SEO head with structured data
   - All copy localized in `copy.hr` and `copy.en` objects
 
-### 3. Blog Generation (build-blog.js)
+### 3. App entry pages, share cards and metadata
+- `build-app-entry-pages.js` generates project entry pages.
+- `build-project-share-cards.js` and `build-share-metadata.js` generate social cards and metadata.
+
+### 4. Blog Generation (build-blog.js)
 - Generates bilingual blog archive pages (`/blog/` + `/en/blog/`)
 - Generates individual blog article pages for each published post
 - Includes:
@@ -64,12 +69,12 @@ zrina-web/
   - `article()`: Individual article page with metadata
   - `getCategories()`: Dynamically collects all categories with article counts
   - Inline vanilla JavaScript for real-time filtering and search
-  - Dynamic category colors for featured hero icon styling
+  - Per-post accent colors for featured hero icon styling
+- Croatian source posts are in the `posts` array in `build-blog.js`; translations are in `blog-english.js`.
 
-### 4. Distribution (build-dist.js)
-- Copies only publishable files to `dist/`
-- Excludes: `node_modules`, `scripts`, `projects.json`, dev files
-- Result: 300+ files ready for deployment
+### 5. QR bundle and distribution
+- `build-qr.js` bundles the QR tool; `build-dist.js` copies files to `dist/`.
+- The copy excludes `node_modules`, `scripts`, `functions`, `projects.json`, `README.md`, `content` and test directories. Other root Markdown documents and `.github/` currently remain in the output.
 
 ## Blog Archive System
 
@@ -88,17 +93,17 @@ zrina-web/
 
 - **Small Mobile** (≤620px):
   - Compact padding and font sizes
-  - Category buttons: flex-wrap enabled for horizontal layout
+  - Category buttons wrap instead of scrolling horizontally
   - Featured icon: 130px (desktop: 160px)
   - Card icons: 50px (desktop: 60px)
 
 #### Featured Hero Card
 - Displays latest published article
-- Dynamic accent border color based on category
+- Icon border color comes from the post's configured accent
 - Left side: Category label, title, description, read link
 - Right side: Cyber-square icon (160px × 160px, 120px image inside)
 - Icon background: `rgba(0, 240, 255, .05)` with shadow
-- Border color: Dynamic from post category accent color
+- Border color: the post's configured accent color
 
 #### Article Grid
 - 2-column layout on desktop (`grid-template-columns: repeat(2, 1fr)`)
@@ -112,8 +117,8 @@ zrina-web/
 
 #### Sidebar - Filtering Tools
 1. **Search** (`.search-input`)
-   - Real-time filtering by title/keywords
-   - Updates visible articles as user types
+   - Real-time filtering by text content of non-featured cards
+   - The featured card currently responds only to category filtering
    - Vanilla JavaScript event listener (`input` event)
 
 2. **Categories** (`.category-buttons`)
@@ -122,7 +127,8 @@ zrina-web/
    - Each button shows category name + article count
    - On click: filters articles by category
    - Active state: cyan background + border
-   - Mobile: horizontal scrolling (`overflow-x: auto`)
+   - Tablet: horizontal scrolling; small mobile: wrapping
+   - Category buttons currently use Croatian category names even on the English archive, while cards use translated categories
 
 3. **Quick Index** (`<details>` element)
    - Collapsible list of all published articles
@@ -134,7 +140,7 @@ zrina-web/
 #### Filtering Logic
 - Vanilla ES6+ JavaScript (no dependencies)
 - Event listeners on search input and category buttons
-- CSS class-based filtering (`.hidden` class)
+- Filtering sets each card's inline `display` style
 - Featured card visibility also respects category filter
 - Real-time updates as user interacts
 
@@ -150,12 +156,12 @@ zrina-web/
 ### Components
 1. **Desktop Version** (`.theme-toggle`)
    - SVG icons: sun ☀️ and moon 🌙
-   - Hidden on mobile (<768px)
+   - Hidden at widths ≤800px
    - Located in main navigation bar
 
 2. **Mobile Version** (`.theme-toggle-mobile`)
    - Text label: "Dark theme" / "Light theme" (or Croatian equivalent)
-   - Hidden on desktop (≥768px)
+   - Hidden above 800px
    - Located inside hamburger menu
 
 ### Functionality (site.js)
@@ -173,6 +179,7 @@ zrina-web/
 - **Desktop button**: Includes SVG icons for both themes
 - **Mobile button**: Includes text label span
 - **Labels**: Localized based on `document.documentElement.lang`
+- **Scope**: `site.js` is loaded on homepages. Suggestion pages render the controls without loading it; blog headers have no theme controls.
 
 ## Styling System
 
@@ -185,8 +192,8 @@ zrina-web/
   - Desktop: >900px (full two-column layout)
 - CSS variables for theming:
   ```css
-  :root[data-theme="light"] { --bg: #fff; --text: #000; }
-  :root[data-theme="dark"] { --bg: #050811; --text: #fff; }
+  html[data-theme="light"] { --bg: #f8fafc; --text: #0f172a; }
+  html[data-theme="dark"] { --bg: #050811; --text: #f1f5fb; }
   ```
 
 ### Blog-Specific Styling (blog.css)
@@ -214,12 +221,17 @@ zrina-web/
 - **Secrets Required**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 
 #### Publish Scheduled Blog Posts (publish-blog.yml)
-- **Trigger**: Every Wednesday at 06:17 and 07:17 UTC (08:17 and 09:17 Zagreb time)
+- **Trigger**: Every Wednesday at 06:17 and 07:17 UTC (08:17 and 09:17 in Zagreb during daylight saving time; 07:17 and 08:17 during standard time), or manual dispatch
 - **Process**:
   1. Check if posts are ready for publishing
   2. Build site if needed
   3. Deploy to Cloudflare Pages
-- **Logic**: Posts with `publishDate` matching today are auto-published
+- **Logic**: The scheduled run deploys when a post's `date` matches today in Zagreb and the local hour is at least 08:00. Manual dispatch builds and deploys regardless of that check.
+
+### SEO
+- Directory index pages use trailing-slash canonical URLs; standalone HTML pages use extensionless URLs. Canonical and `og:url` metadata, internal links and sitemap entries should agree.
+- `robots.txt` disallows `/cdn-cgi/`; `404.html` and legacy HostVitals policy redirect pages intentionally use `noindex`.
+- The blog build updates published HR/EN sitemap entries and retains existing blog `lastmod` values. Search Console discovery or sitemap inclusion does not guarantee indexing.
 
 ### Cloudflare Pages Configuration
 - **Build Command**: `npm run build`

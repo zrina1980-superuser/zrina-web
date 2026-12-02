@@ -16,14 +16,14 @@
 - [x] Extend main container to max-width: 1180px for blog archive
 - [x] Implement CSS Grid two-column layout (desktop >900px): main (1fr) + sidebar (310px)
 - [x] Create featured hero card for latest article:
-  - [x] Dynamic accent border color based on category
+  - [x] Accent-colored icon border based on the post
   - [x] "NAJNOVIJE" / "LATEST" label
-  - [x] Category, date, title, description on left side
+  - [x] Category, title, description on left side
   - [x] Z-icon (140px-160px) in cyber-square on right side
 - [x] Implement 2-column article grid for remaining posts (desktop)
 - [x] Add article card styling with icons (60px), category, date, title, description
 - [x] Create sidebar filtering system:
-  - [x] Real-time search by title/keywords (vanilla JS)
+  - [x] Real-time search through non-featured card text (vanilla JS)
   - [x] Dynamic category buttons with article counts
   - [x] Quick index with collapsible article list (details/summary element)
   - [x] "All articles" default selection
@@ -31,18 +31,16 @@
 - [x] Implement responsive mobile layout (≤900px):
   - [x] Single column layout (1fr)
   - [x] Featured hero card preserved with responsive icon size
-  - [x] Category buttons with horizontal scroll (flex, overflow-x: auto)
+  - [x] Category buttons with horizontal scroll on tablet and wrapping on small mobile
   - [x] Quick index as collapsible details element
 - [x] Implement small mobile layout (≤620px):
   - [x] Compact padding and typography
   - [x] Featured icon 130px (from 160px desktop)
   - [x] Card icons 50px (from 60px desktop)
   - [x] Proper text wrapping and spacing
-- [x] Verify image paths for both languages:
-  - [x] Croatian: `/blog/index.html` → `../assets/...`
-  - [x] English: `/en/blog/index.html` → `../../assets/...`
+- [x] Generate root-relative image paths for both languages
 - [x] Test blog archive on desktop, tablet, and mobile
-- [x] Verify filtering functionality (search, categories, all articles)
+- [x] Implement filtering controls (known limitations listed below)
 - [x] Test on production environment
 
 ### Deployment Automation Setup
@@ -103,7 +101,7 @@
 - [x] Verify GitHub Actions workflows run successfully
 - [x] Test blog archive on production (zrina.app/blog/)
 - [x] Test English blog archive (zrina.app/en/blog/)
-- [x] Verify filtering works (search, categories, quick index)
+- [x] Add search, category buttons and quick index (known filtering limitations listed below)
 - [x] Test responsive design on mobile devices
 
 
@@ -111,6 +109,13 @@
 - [ ] (None currently)
 
 ## 📋 TODO (Future Improvements)
+
+### Current Issues
+- [ ] Make English category filters match translated article categories.
+- [ ] Include the featured article in text search.
+- [ ] Make theme controls on suggestion pages functional and decide whether blog pages should offer them.
+- [ ] Review `build-dist.js` exclusions: root Markdown documents other than `README.md` and `.github/` are currently copied to `dist/`.
+- [ ] Monitor Search Console indexing for the HR and EN blog articles; sitemap inclusion and requests do not guarantee indexing.
 
 ### Blog Archive Enhancements
 - [ ] Add infinite scroll pagination for large archives (20+ posts)
@@ -181,9 +186,9 @@
 7. Updated comprehensive documentation (CHANGELOG, ARCHITECTURE, TASKS, README)
 
 **Key Implementations**:
-- Featured hero card with cyber-square icon and category accent color
+- Featured hero card with cyber-square icon and post accent color
 - 2-column article grid with responsive image paths
-- Real-time search filtering by title/keywords
+- Real-time search filtering on non-featured card text
 - Dynamic category buttons with article counts
 - Collapsible quick index for fast navigation
 - Responsive design: desktop (>900px), tablet (620-900px), mobile (<620px)
@@ -193,7 +198,7 @@
 - `/blog/` - Croatian version
 - `/en/blog/` - English version
 - Both responsive and fully functional on all devices
-- Filtering system works smoothly without page reload
+- Filtering operates without page reload; see current issues above
 - Production deployment via Cloudflare Pages
 
 **Files Changed**:
@@ -211,4 +216,4 @@
 
 ---
 
-Last updated: 2026-12-02T18:30:00+01:00
+Last updated: 2026-12-02

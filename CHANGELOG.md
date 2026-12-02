@@ -8,26 +8,31 @@ All notable changes to this project are documented here.
 - **Redesigned**: Blog archive pages (`/blog/` and `/en/blog/`) for better readability and scalability
   - Expanded container to `max-width: 1180px` for wider desktop view
   - Implemented two-column grid layout: main content (~70%) + sticky sidebar (310px)
-  - Added featured hero card for latest published article with icon and category label
+  - Added featured hero card for latest published article with an accent-colored icon and category label
   - Implemented 2-column grid for remaining articles with post icons, categories, dates
   - Created right sidebar with dynamic filtering tools:
     * Category buttons with article counts (vanilla JS, no dependencies)
-    * Real-time search by title/keywords with live filtering
+    * Real-time search through non-featured card text and category filtering
     * Collapsible quick index (details/summary element) of all articles
   - Added responsive mobile design (≤900px):
     * Single column layout with static sidebar
-    * Category buttons in horizontal scrolling bar
+    * Category buttons scroll horizontally on tablets and wrap on small screens
     * Optimized icon and font sizes for mobile screens
   - Maintained dark cyber-HUD visual identity with zrina.app palette
   - CSS media queries for tablet (900px) and mobile (620px) breakpoints
-  - All featured icons use dynamic accent colors from post categories
+  - Featured icons use each post's configured accent color
 
 ### Blog Build System
 - **Updated**: `scripts/build-blog.js` with new layout functions
-  - New `indexPage()` function generates complete blog archive HTML
+  - Updated `indexPage()` to generate the redesigned blog archive HTML
   - `getCategories()` dynamically retrieves all categories with article counts
   - Inline vanilla JavaScript for category filtering and search
-  - Dynamic category color support for featured hero cards
+  - Per-post accent color support for featured hero icons
+
+### SEO and Indexing
+- Aligned internal HTML links, canonical URLs, Open Graph URLs and sitemap entries with extensionless Cloudflare Pages routes.
+- Added `/cdn-cgi/` to `robots.txt`, added missing project pages to the sitemap and preserved blog `lastmod` values across builds.
+- Added SEO regression tests and preserved intentional `noindex` directives on the error page and legacy redirect pages.
 
 ### Deployment Automation
 - **Added**: GitHub Actions deployment workflow (`deploy.yml`)

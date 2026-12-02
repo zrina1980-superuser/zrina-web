@@ -6,41 +6,43 @@
 
 Project entries may also list YouTube `videos` with an ID, kind (`video` or `short`) and HR/EN titles. Their optimised thumbnails are stored locally in `assets/portfolio/video-thumbnails/`; links open YouTube only when selected. The build validates the IDs, titles and thumbnail files.
 
-`npm run build` does seven things: validates `projects.json` and its assets, embeds each project's data into its page, generates the bilingual homepage (`/` and `/en/`) and the suggest pages (`/predlozi/`, `/en/suggest/`) from `scripts/build-home.js` (all homepage copy lives there), generates the bilingual blog archive and individual articles from `scripts/build-blog.js`, generates theme-aware stylesheets with content hashes, and finally copies only publishable files into `dist/` (`scripts/build-dist.js`) so developer files are never served. Homepage styles and scripts: `site.css`, `site.js`; blog archive and article styles: `blog.css`; project pages: `project-page.css/js`.
+`npm run build` validates `projects.json`, embeds project data, generates the bilingual homepage and suggestion pages, app entry pages, share cards and metadata, blog pages, and the QR bundle. It then copies files to `dist/` using `scripts/build-dist.js`. The build adds content-hash query strings to shared stylesheet and navigation URLs; it does not generate theme-specific stylesheets. Homepage styles and scripts: `site.css`, `site.js`; blog styles: `blog.css`; project pages: `project-page.css/js`. See [BUILD_PROCESS.md](./BUILD_PROCESS.md) for details.
 
 Run `npm run optimize:images` after adding large PNG/JPG screenshots. Carwash, Tirehotel and Alatnica keep hand-authored pages.
 
 ## Blog archive and articles
 
-The blog is generated in Croatian (`/blog/`) and English (`/en/blog/`); article translations live in `scripts/blog-english.js` and share the Croatian article's publication date. Add both language versions for new posts in `scripts/blog-data.js` and translations in `scripts/blog-english.js`. Scheduled posts appear in neither language until their Zagreb publication date; check publication status in `scripts/blog-publish-due.js`.
+The blog is generated in Croatian (`/blog/`) and English (`/en/blog/`). Croatian posts are defined in the `posts` array in `scripts/build-blog.js`; translations live in `scripts/blog-english.js` and share the Croatian publication date. Add both language versions for new posts. Scheduled posts appear in neither language until their Zagreb publication date; `scripts/blog-publish-due.js` checks whether a scheduled workflow should deploy.
 
 The blog archive pages feature a modern, fully responsive layout:
 - **Desktop** (>900px): Two-column CSS Grid with featured hero card for the latest article and 2-column article grid below, plus a sticky sidebar (310px) with real-time search, dynamic category filtering, and a quick index of all articles.
-- **Tablet/Mobile** (620–900px): Single column with featured card, featured card followed by 1-column article grid, and a horizontal-scrolling category filter bar; quick index remains a collapsible `<details>` element.
-- **Small Mobile** (<620px): Compact layout with smaller icons, optimized spacing, and simplified typography.
+- **Tablet/Mobile** (621–900px): Single column with a featured card followed by a 1-column article grid and horizontally scrolling category buttons.
+- **Small Mobile** (≤620px): Compact layout with smaller icons and wrapping category buttons.
 
 **Filtering and search** (vanilla JavaScript, no external dependencies):
-- Real-time search by article title and keywords (`.search-input` → updates visible cards)
+- Real-time search through the text of non-featured cards (`.search-input` → updates visible cards); the featured card currently responds only to the category filter.
 - Dynamic category buttons with article counts (`.category-buttons` → filters by selected category)
 - Quick index of all published articles (`.quick-index` → collapsible list with direct links)
+- English category buttons currently use Croatian category names, so they do not match translated card categories. See [TASKS.md](./TASKS.md).
 
 **Featured hero card** styling:
-- Latest article displayed with dynamic accent border color (derived from post category)
-- Cyber-square icon (140px–160px on desktop, 130px on mobile) with subtle glow
-- Article metadata (category, date, title, description) on the left side
+- Latest article displayed with its configured accent color on the icon border
+- Cyber-square icon (160px on desktop, 140px on tablet, 130px on small mobile) with subtle glow
+- Article category, title and description on the left side
 - "NAJNOVIJE" (HR) / "LATEST" (EN) label
 
-The article grid below displays all other published articles with smaller Z-icons (60px on desktop, 50px on mobile), category, date, title, snippet, and a "Read article →" link. Image paths are correctly resolved for both Croatian and English versions (relative paths from each respective index.html).
+The article grid below displays all other published articles with smaller post icons (60px on desktop, 50px on mobile), category, date, title, description, and a "Read article →" link. Icon paths are root-relative.
 
 Run `node --test tests/navigation.test.cjs tests/blog-languages.test.cjs` after building to check navigation, translation links and scheduling. Run `npm run build` and check the console for any image path or build errors.
 
 ## Header and navigation
 
-The homepage, suggestion and blog headers share a mobile menu with a direct contact link. Their generated stylesheet and navigation script URLs use content hashes, so a rebuild publishes new URLs when these assets change. The header includes a theme toggle for switching between dark and light modes:
+The homepage, suggestion and blog headers share a mobile menu with a direct contact link. Their generated stylesheet and navigation script URLs use content hashes, so a rebuild publishes new URLs when these assets change. The homepage header includes a theme toggle for switching between dark and light modes:
 - **Desktop**: Animated sun/moon SVG icon in the navigation bar
 - **Mobile**: "Tamna tema" / "Dark theme" text label in the hamburger menu
 - **Persistence**: Theme preference is stored in `localStorage.theme`
 - **System preference**: Falls back to system `prefers-color-scheme` if no saved preference
+- **Current scope**: Suggestion pages render theme controls but do not load `site.js`; blog pages do not render those controls. See [TASKS.md](./TASKS.md).
 
 ## Suggest-an-app form
 
@@ -48,11 +50,6 @@ The homepage, suggestion and blog headers share a mobile menu with a direct cont
 
 The problem description must contain at least 10 characters after trimming whitespace and removing control characters. The form explains this requirement in both languages and keeps the entered values when validation fails. Run `node --test tests/suggest.test.cjs` to test the client-side validation.
 
-## Suggest-an-app form
-
-`functions/api/suggest.js` sends form submissions by email through Resend. Set these environment variables (Cloudflare Pages > Settings > Variables and Secrets): `RESEND_API_KEY` (secret), `SUGGEST_TO` (destination mailbox) and `SUGGEST_FROM` (a sender on a domain verified in Resend, e.g. `zrina.app <noreply@zrina.app>`). Without them the function returns 503 and the page falls back to a pre-filled `mailto:`.
-
-The problem description must contain at least 10 characters after trimming whitespace and removing control characters. The form explains this requirement in both languages and keeps the entered values when validation fails. Run `node --test tests/suggest.test.cjs` to test the client-side validation.
 ## Tool policies and Cloudflare Pages
 
 The shared About, Terms, and Privacy pages for the nine utilities live in `tools/`. The portfolio homepage and generated project pages remain separate and ad-free. `_headers` scopes security headers to tool URL paths and to the portfolio/project pages; `_redirects` sends tool paths without a trailing slash to their canonical paths and legacy HostVitals policy URLs to the shared pages.
