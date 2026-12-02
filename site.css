@@ -165,9 +165,23 @@ html[data-theme="dark"] .topbar {
   display: none;
   gap: 8px; height: auto;
   flex-direction: row-reverse; justify-content: flex-start;
+  align-items: center;
   padding: 8px 12px;
   width: 100%;
+  position: relative;
 }
+.theme-toggle-mobile svg {
+  position: relative !important;
+  margin: 0 !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex-shrink: 0;
+  transform-origin: center !important;
+}
+.theme-toggle-mobile .sun-icon { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+.theme-toggle-mobile .moon-icon { opacity: 0; transform: translate(0, 0) rotate(-180deg) scale(0); }
+.theme-toggle-mobile.dark .sun-icon { opacity: 0; transform: translate(0, 0) rotate(180deg) scale(0); }
+.theme-toggle-mobile.dark .moon-icon { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
 .theme-toggle-mobile span { flex: 1; }
 
 @media (max-width: 800px) {
