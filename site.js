@@ -3,10 +3,63 @@
   const open = document.getElementById("legal-open");
   if (dialog && open && typeof dialog.showModal === "function") open.addEventListener("click", () => dialog.showModal());
 
+  const prefersDark = matchMedia("(prefers-color-scheme: dark)");
+  const html = document.documentElement;
+  
+  function getTheme() {
+    const stored = localStorage.getItem("theme");
+    if (stored) return stored;
+    return prefersDark.matches ? "dark" : "light";
+  }
+  
+  function setTheme(theme) {
+    const isDark = theme === "dark";
+    html.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+    updateToggleButton(isDark);
+  }
+  
+  function updateToggleButton(isDark) {
+    document.querySelectorAll(".theme-toggle").forEach(toggle => {
+      toggle.classList.toggle("dark", isDark);
+      toggle.setAttribute("aria-label", isDark ? "Prebacite na svjetlu temu" : "Prebacite na tamnu temu");
+    });
+  }
+  
+  function initTheme() {
+    const theme = getTheme();
+    html.setAttribute("data-theme", theme);
+    updateToggleButton(theme === "dark");
+  }
+  
+  initTheme();
+  
+  document.querySelectorAll(".theme-toggle").forEach(toggle => {
+    toggle.addEventListener("click", () => {
+      const current = html.getAttribute("data-theme") || "dark";
+      const newTheme = current === "dark" ? "light" : "dark";
+      setTheme(newTheme);
+    });
+  });
+  
+  prefersDark.addEventListener("change", () => {
+    if (!localStorage.getItem("theme")) {
+      initTheme();
+    }
+  });
+
   const canvas = document.getElementById("bg-canvas");
   if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, dots = [];
+  
+  function getCanvasColors() {
+    const isDark = html.getAttribute("data-theme") === "dark" || (html.getAttribute("data-theme") === null && prefersDark.matches);
+    return isDark 
+      ? { dot: "rgba(0,240,255,.7)", line: "rgba(168,85,247,{alpha})" }
+      : { dot: "rgba(8,145,178,.5)", line: "rgba(147,51,234,{alpha})" };
+  }
+  
   function resize() {
     w = canvas.width = innerWidth;
     h = canvas.height = innerHeight;
@@ -15,16 +68,18 @@
     }));
   }
   function frame() {
+    const colors = getCanvasColors();
     ctx.clearRect(0, 0, w, h);
     for (const a of dots) {
       a.x = (a.x + a.vx + w) % w;
       a.y = (a.y + a.vy + h) % h;
-      ctx.fillStyle = "rgba(0,240,255,.7)";
+      ctx.fillStyle = colors.dot;
       ctx.fillRect(a.x, a.y, 1.6, 1.6);
       for (const b of dots) {
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < 120 && a !== b) {
-          ctx.strokeStyle = `rgba(168,85,247,${(1 - d / 120) * .25})`;
+          const alpha = (1 - d / 120) * .25;
+          ctx.strokeStyle = colors.line.replace("{alpha}", alpha);
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
