@@ -1,6 +1,6 @@
 # Architecture
 
-> **Note**: For detailed information about the build process, source vs. generated files, and troubleshooting, see [BUILD_PROCESS.md](./BUILD_PROCESS.md).
+> **Note**: For detailed information about the build process, source vs. generated files, and troubleshooting, see [BUILD_PROCESS.md](./BUILD_PROCESS.md). For deployment information, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## Project Structure
 
@@ -9,6 +9,7 @@ zrina-web/
 ├── scripts/              # Build scripts
 │   ├── build.js         # Main build: validate projects, embed data
 │   ├── build-home.js    # Generate bilingual homepage & suggest pages
+│   ├── build-blog.js    # Generate bilingual blog archive & articles
 │   ├── build-dist.js    # Copy publishable files to dist/
 │   ├── site-assets.js   # Asset version hashing
 │   └── ...
@@ -18,18 +19,24 @@ zrina-web/
 ├── assets/
 │   ├── brand/           # Logos, favicons
 │   ├── portfolio/       # Project screenshots, social preview
+│   ├── blog/            # Blog article images
 │   └── tool-icons/      # Tool logos
 ├── tools/               # Shared tool pages (About, Terms, Privacy)
-├── blog/                # Generated blog (Croatian)
-├── en/blog/             # Generated blog (English)
+├── blog/                # Generated blog archive (Croatian)
+├── en/blog/             # Generated blog archive (English)
 ├── projects.json        # Single source of truth for projects
-├── site.css             # Homepage/project styles
+├── site.css             # Homepage/blog styles
 ├── site.js              # Theme toggle, navigation logic
+├── blog.css             # Blog-specific styling & responsive layout
 ├── project-page.css/js  # Project page styles/scripts
 ├── _headers             # Cloudflare security headers
 ├── _redirects           # URL rewrites and redirects
 ├── robots.txt           # SEO: search engine directives
 ├── sitemap.xml          # SEO: sitemap
+├── DEPLOYMENT.md        # Deployment workflow documentation
+├── ARCHITECTURE.md      # This file
+├── CHANGELOG.md         # Project changelog
+├── TASKS.md             # Task tracking and progress
 └── dist/                # Build output (published to Cloudflare)
 ```
 
@@ -49,10 +56,94 @@ zrina-web/
   - `head()`: SEO head with structured data
   - All copy localized in `copy.hr` and `copy.en` objects
 
-### 3. Distribution (build-dist.js)
+### 3. Blog Generation (build-blog.js)
+- Generates bilingual blog archive pages (`/blog/` + `/en/blog/`)
+- Generates individual blog article pages for each published post
+- Includes:
+  - `indexPage()`: Blog archive page with featured hero, 2-column grid, sidebar filtering
+  - `article()`: Individual article page with metadata
+  - `getCategories()`: Dynamically collects all categories with article counts
+  - Inline vanilla JavaScript for real-time filtering and search
+  - Dynamic category colors for featured hero icon styling
+
+### 4. Distribution (build-dist.js)
 - Copies only publishable files to `dist/`
 - Excludes: `node_modules`, `scripts`, `projects.json`, dev files
-- Result: 295 files ready for deployment
+- Result: 300+ files ready for deployment
+
+## Blog Archive System
+
+### Archive Pages (`/blog/` and `/en/blog/`)
+
+#### Layout
+- **Desktop** (>900px):
+  - Two-column CSS Grid: main content (1fr) + sidebar (310px)
+  - Main column: Featured hero card + 2-column article grid
+  - Sidebar: Sticky (top: 24px) with search, categories, quick index
+
+- **Tablet/Mobile** (≤900px):
+  - Single column layout (1fr)
+  - Sidebar: Static positioning (after articles)
+  - Featured card: Single column with icon on top
+
+- **Small Mobile** (≤620px):
+  - Compact padding and font sizes
+  - Category buttons: flex-wrap enabled for horizontal layout
+  - Featured icon: 130px (desktop: 160px)
+  - Card icons: 50px (desktop: 60px)
+
+#### Featured Hero Card
+- Displays latest published article
+- Dynamic accent border color based on category
+- Left side: Category label, title, description, read link
+- Right side: Cyber-square icon (160px × 160px, 120px image inside)
+- Icon background: `rgba(0, 240, 255, .05)` with shadow
+- Border color: Dynamic from post category accent color
+
+#### Article Grid
+- 2-column layout on desktop (`grid-template-columns: repeat(2, 1fr)`)
+- 1-column on mobile
+- Each card includes:
+  - Icon (60px square with cyber styling)
+  - Category + date (meta row)
+  - Title (linked)
+  - Description
+  - "Read article →" link
+
+#### Sidebar - Filtering Tools
+1. **Search** (`.search-input`)
+   - Real-time filtering by title/keywords
+   - Updates visible articles as user types
+   - Vanilla JavaScript event listener (`input` event)
+
+2. **Categories** (`.category-buttons`)
+   - Dynamic buttons generated from all article categories
+   - "All articles" button (default selected)
+   - Each button shows category name + article count
+   - On click: filters articles by category
+   - Active state: cyan background + border
+   - Mobile: horizontal scrolling (`overflow-x: auto`)
+
+3. **Quick Index** (`<details>` element)
+   - Collapsible list of all published articles
+   - Chronological order (newest first)
+   - Each link goes directly to article page
+   - `max-height: 300px` with scrolling on desktop
+   - Hidden by default (`<summary>` acts as toggle button)
+
+#### Filtering Logic
+- Vanilla ES6+ JavaScript (no dependencies)
+- Event listeners on search input and category buttons
+- CSS class-based filtering (`.hidden` class)
+- Featured card visibility also respects category filter
+- Real-time updates as user interacts
+
+### Article Pages (`/blog/[slug]/` and `/en/blog/[slug]/`)
+- Individual article layout with full content
+- Metadata: category, date, author
+- Body content: formatted HTML with custom styling
+- Share card metadata for social sharing
+- Back link to blog archive
 
 ## Theme Toggle System
 
@@ -87,25 +178,48 @@ zrina-web/
 
 ### CSS Architecture
 - Base styles in `site.css`
+- Blog-specific styles in `blog.css`
 - Responsive breakpoints:
-  - Mobile: <768px (hamburger menu, mobile theme toggle)
-  - Desktop: ≥768px (full navigation, desktop theme toggle with SVG)
+  - Mobile: <620px (compact layout)
+  - Tablet: 620px-900px (intermediate layout)
+  - Desktop: >900px (full two-column layout)
 - CSS variables for theming:
   ```css
   :root[data-theme="light"] { --bg: #fff; --text: #000; }
   :root[data-theme="dark"] { --bg: #050811; --text: #fff; }
   ```
-- Theme toggle button animation (icon rotation)
+
+### Blog-Specific Styling (blog.css)
+- `.blog-main`: Main container (max-width: 1180px, centered)
+- `.blog-container`: Two-column grid on desktop
+- `.blog-featured-card`: Featured article styling with dynamic accent color
+- `.blog-card`: Article card styling
+- `.blog-sidebar`: Sticky sidebar on desktop
+- `.category-buttons`: Dynamic filtering buttons
+- `.search-input`: Real-time search field
+- `.quick-index`: Collapsible article index
 
 ## Deployment
 
-### GitHub Actions Workflow
-- **Trigger**: Push to `main` branch
-- **Build**: `npm run build` (output: `dist/`)
-- **Deploy**: `npx wrangler pages deploy dist`
-- **Secrets Required**:
-  - `CLOUDFLARE_API_TOKEN`
-  - `CLOUDFLARE_ACCOUNT_ID`
+### GitHub Actions Workflows
+
+#### Deploy on Every Push (deploy.yml)
+- **Trigger**: Push to `main` branch or manual workflow dispatch
+- **Process**:
+  1. Check out code
+  2. Set up Node.js (v22)
+  3. Install dependencies
+  4. Build site (`npm run build`)
+  5. Deploy to Cloudflare Pages
+- **Secrets Required**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+
+#### Publish Scheduled Blog Posts (publish-blog.yml)
+- **Trigger**: Every Wednesday at 06:17 and 07:17 UTC (08:17 and 09:17 Zagreb time)
+- **Process**:
+  1. Check if posts are ready for publishing
+  2. Build site if needed
+  3. Deploy to Cloudflare Pages
+- **Logic**: Posts with `publishDate` matching today are auto-published
 
 ### Cloudflare Pages Configuration
 - **Build Command**: `npm run build`
@@ -116,12 +230,13 @@ zrina-web/
 ## Localization
 
 ### Supported Languages
-- **Croatian** (`lang="hr"`)
-- **English** (`lang="en"`)
+- **Croatian** (`lang="hr"`) - `/blog/`, `/`
+- **English** (`lang="en"`) - `/en/blog/`, `/en/`
 
 ### Implementation
 - Homepage copy in `scripts/build-home.js` (`copy.hr`, `copy.en`)
 - Blog articles translated in `scripts/blog-english.js`
+- UI labels in blog sidebar (categories, search placeholder, etc.) localized in `build-blog.js`
 - Theme labels dynamically set based on `document.documentElement.lang`
 - URL structure: `/` (HR) and `/en/` (EN)
 

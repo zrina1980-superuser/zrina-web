@@ -4,6 +4,47 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Blog Archive Redesign (2026-12-02)
+- **Redesigned**: Blog archive pages (`/blog/` and `/en/blog/`) for better readability and scalability
+  - Expanded container to `max-width: 1180px` for wider desktop view
+  - Implemented two-column grid layout: main content (~70%) + sticky sidebar (310px)
+  - Added featured hero card for latest published article with icon and category label
+  - Implemented 2-column grid for remaining articles with post icons, categories, dates
+  - Created right sidebar with dynamic filtering tools:
+    * Category buttons with article counts (vanilla JS, no dependencies)
+    * Real-time search by title/keywords with live filtering
+    * Collapsible quick index (details/summary element) of all articles
+  - Added responsive mobile design (≤900px):
+    * Single column layout with static sidebar
+    * Category buttons in horizontal scrolling bar
+    * Optimized icon and font sizes for mobile screens
+  - Maintained dark cyber-HUD visual identity with zrina.app palette
+  - CSS media queries for tablet (900px) and mobile (620px) breakpoints
+  - All featured icons use dynamic accent colors from post categories
+
+### Blog Build System
+- **Updated**: `scripts/build-blog.js` with new layout functions
+  - New `indexPage()` function generates complete blog archive HTML
+  - `getCategories()` dynamically retrieves all categories with article counts
+  - Inline vanilla JavaScript for category filtering and search
+  - Dynamic category color support for featured hero cards
+
+### Deployment Automation
+- **Added**: GitHub Actions deployment workflow (`deploy.yml`)
+  - Automatic build and deploy on every push to main branch
+  - Integration with Cloudflare Pages deployment
+  - Reuses existing Cloudflare API tokens (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID)
+  - Full documentation in DEPLOYMENT.md
+
+### Documentation
+- **Created**: `DEPLOYMENT.md` - Comprehensive deployment guide
+  - Workflow explanations (deploy.yml and publish-blog.yml)
+  - Local deployment setup instructions
+  - GitHub secrets configuration
+  - Troubleshooting guide
+
+## [2.0.0] - 2026-12-02
+
 ### Theme Toggle Feature
 - **Fixed**: Theme toggle button now properly renders in generated homepage HTML
   - Desktop version with animated sun/moon SVG icons
@@ -16,14 +57,6 @@ All notable changes to this project are documented here.
   - Added desktop theme toggle with SVG icons to desktop nav
   - Added mobile theme toggle with text label to mobile menu
   - Theme toggle text properly localizes based on page language
-
-### Deployment
-- **Added**: Automatic GitHub Actions deployment workflow
-  - Automatic build and deploy on push to main branch
-  - Integration with Cloudflare Pages deployment
-  - Build output validation (295 files)
-
-## [2.0.0] - 2026-12-02
 
 ### Previous Features
 - Portfolio homepage with project gallery
