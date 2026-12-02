@@ -409,17 +409,6 @@ function head(title, description, canonical, image, imageAlt, hrPath, enPath, la
 ${jsonLd ? `  <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n` : ""}</head>`;
 }
 
-function postCard(post, language = "hr") {
-  const en = language === "en";
-  const href = `${en ? "/en/blog/" : "/blog/"}${post.slug}/`;
-  return `<article class="blog-card">
-    <p class="blog-meta">${esc(post.category)} <span aria-hidden="true">·</span> <time datetime="${post.date}">${post.dateLabel}</time></p>
-    <h2><a href="${href}">${esc(post.title)}</a></h2>
-    <p>${esc(post.description)}</p>
-    <a class="blog-read" href="${href}">${en ? "Read the article" : "Pročitaj članak"} <span aria-hidden="true">→</span></a>
-  </article>`;
-}
-
 function article(original, language = "hr") {
   const post = postForLanguage(original, language);
   const en = language === "en";
@@ -466,11 +455,25 @@ function article(original, language = "hr") {
 `;
 }
 
+function getCategories(publishedPosts) {
+  const categoryMap = new Map();
+  for (const post of publishedPosts) {
+    const cat = post.category;
+    categoryMap.set(cat, (categoryMap.get(cat) || 0) + 1);
+  }
+  return Array.from(categoryMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => ({ name, count }));
+}
+
 function indexPage(publishedPosts, language = "hr") {
   const en = language === "en";
   const canonical = `${site}${en ? "/en/blog/" : "/blog/"}`;
   const description = en ? "Practical notes on family memories, nature, drones and building useful apps." : "Praktične bilješke o obiteljskim uspomenama, prirodi, dronovima i izradi korisnih aplikacija.";
   const localizedPosts = publishedPosts.map((post) => postForLanguage(post, language));
+  const categories = getCategories(publishedPosts);
+  const featuredPost = localizedPosts[0];
+  const otherPosts = localizedPosts.slice(1);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -485,6 +488,47 @@ function indexPage(publishedPosts, language = "hr") {
       datePublished: post.date
     }))
   };
+
+  const categoryFilters = categories.map((cat) => `
+    <button class="sidebar-category-btn" data-category="${esc(cat.name)}" aria-pressed="false">
+      <span class="category-label">${esc(cat.name)}</span>
+      <span class="category-count">${cat.count}</span>
+    </button>
+  `).join("");
+
+  const quickIndexHtml = localizedPosts.map((post) => `
+    <li><a href="${en ? `/en/blog/${post.slug}/` : `/blog/${post.slug}/`}">${esc(post.title)}</a></li>
+  `).join("");
+
+  const featuredCardHtml = featuredPost ? `
+    <article class="blog-featured-card">
+      <div class="featured-content">
+        <span class="featured-label">${en ? "LATEST" : "NAJNOVIJE"}</span>
+        <p class="blog-meta">${esc(featuredPost.category)}</p>
+        <h2><a href="${en ? `/en/blog/${featuredPost.slug}/` : `/blog/${featuredPost.slug}/`}">${esc(featuredPost.title)}</a></h2>
+        <p>${esc(featuredPost.description)}</p>
+        <a class="blog-read" href="${en ? `/en/blog/${featuredPost.slug}/` : `/blog/${featuredPost.slug}/`}">${en ? "Read the article" : "Pročitaj članak"} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="featured-icon" style="border: 2px solid ${featuredPost.accent}; color: ${featuredPost.accent};">
+        <img src="${getIconPath(featuredPost.icon)}" alt="" loading="lazy">
+      </div>
+    </article>
+  ` : "";
+
+  const postsGridHtml = otherPosts.length > 0 ? otherPosts.map((post) => `
+    <article class="blog-card" data-category="${esc(post.category)}">
+      <div class="card-icon" style="border: 1px solid ${post.accent};">
+        <img src="${getIconPath(post.icon)}" alt="" loading="lazy">
+      </div>
+      <div class="card-content">
+        <p class="blog-meta">${esc(post.category)} <span aria-hidden="true">·</span> <time datetime="${post.date}">${post.dateLabel}</time></p>
+        <h3><a href="${en ? `/en/blog/${post.slug}/` : `/blog/${post.slug}/`}">${esc(post.title)}</a></h3>
+        <p>${esc(post.description)}</p>
+        <a class="blog-read" href="${en ? `/en/blog/${post.slug}/` : `/blog/${post.slug}/`}">${en ? "Read the article" : "Pročitaj članak"} <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+  `).join("") : "";
+
   return `${head(en ? "Notes — ideas, tools and apps" : "Bilješke — ideje, alati i aplikacije", description, canonical, `${site}/assets/share-cards/blog/${en ? "blog-en.png" : "blog.png"}`, en ? "zrina.app — notes on apps, tools and ideas" : "zrina.app — bilješke o aplikacijama, alatima i idejama", "/blog/", "/en/blog/", language, "website", jsonLd)}
 <body class="blog-page">
   ${header(language)}
@@ -495,16 +539,93 @@ function indexPage(publishedPosts, language = "hr") {
       <h1>${en ? "Ideas from real life.<br><span>Tools that help.</span>" : "Ideje iz stvarnog života.<br><span>Alati koji pomažu.</span>"}</h1>
       <p>${en ? "Practical notes on family memories, time outdoors, drones and how an everyday problem can become a useful app." : "Ovdje dijelim praktične zapise o obiteljskim uspomenama, boravku u prirodi, dronovima i tome kako svakodnevni problem može postati korisna aplikacija."}</p>
     </section>
-    <section class="blog-list" aria-label="${en ? "Articles" : "Članci"}">
-      ${localizedPosts.length
-        ? localizedPosts.map((post) => postCard(post, language)).join("\n")
-        : `<p class="blog-empty">${en ? "More notes coming soon." : "Nove bilješke stižu uskoro."}</p>`}
-    </section>
+    <div class="blog-container">
+      <div class="blog-main-column">
+        ${featuredCardHtml}
+        <section class="blog-list" aria-label="${en ? "Articles" : "Članci"}">
+          ${postsGridHtml || `<p class="blog-empty">${en ? "More notes coming soon." : "Nove bilješke stižu uskoro."}</p>`}
+        </section>
+      </div>
+      <aside class="blog-sidebar">
+        <section class="sidebar-section">
+          <h2 class="sidebar-title">${en ? "Filter" : "Filtriranje"}</h2>
+          <div class="sidebar-search">
+            <input type="text" class="search-input" placeholder="${en ? "Search by title..." : "Pretraži po naslovu..."}" aria-label="${en ? "Search articles" : "Pretraži članke"}">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+          </div>
+        </section>
+        <section class="sidebar-section">
+          <h3 class="sidebar-subtitle">${en ? "Categories" : "Kategorije"}</h3>
+          <div class="category-buttons">
+            <button class="sidebar-category-btn active" data-category="all" aria-pressed="true">
+              <span class="category-label">${en ? "All posts" : "Svi zapisi"}</span>
+              <span class="category-count">${localizedPosts.length}</span>
+            </button>
+            ${categoryFilters}
+          </div>
+        </section>
+        <section class="sidebar-section">
+          <details class="quick-index">
+            <summary class="sidebar-subtitle">${en ? "Quick index ▾" : "Brzi popis ▾"}</summary>
+            <ul class="quick-index-list">
+              ${quickIndexHtml}
+            </ul>
+          </details>
+        </section>
+      </aside>
+    </div>
   </main>
   <footer class="footer"><span>© ${new Date().getFullYear()} zrina.app · ${en ? "Independent projects by Vedran Zrinski." : "Autorski projekti Vedrana Zrinskog."}</span><a href="${en ? "/en/#kontakt" : "/#kontakt"}">${en ? "Contact" : "Kontakt"}</a></footer>
+  <script>
+(function() {
+  const searchInput = document.querySelector('.search-input');
+  const categoryButtons = document.querySelectorAll('.sidebar-category-btn');
+  const cards = document.querySelectorAll('.blog-card');
+  const featuredCard = document.querySelector('.blog-featured-card');
+  let activeCategory = 'all';
+  let searchTerm = '';
+
+  function filterCards() {
+    cards.forEach(card => {
+      const cardCategory = card.dataset.category;
+      const cardTitle = card.textContent.toLowerCase();
+      const matchesCategory = activeCategory === 'all' || cardCategory === activeCategory;
+      const matchesSearch = searchTerm === '' || cardTitle.includes(searchTerm.toLowerCase());
+      card.style.display = (matchesCategory && matchesSearch) ? '' : 'none';
+    });
+    if (featuredCard) {
+      const featuredCategory = '${esc(featuredPost ? featuredPost.category : "")}';
+      const matchesCategory = activeCategory === 'all' || featuredCategory === activeCategory;
+      featuredCard.style.display = matchesCategory ? '' : 'none';
+    }
+  }
+
+  searchInput.addEventListener('input', (e) => {
+    searchTerm = e.target.value;
+    filterCards();
+  });
+
+  categoryButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      categoryButtons.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      activeCategory = btn.dataset.category;
+      filterCards();
+    });
+  });
+})();
+  </script>
 </body>
 </html>
 `;
+}
+
+function getIconPath(iconPath) {
+  return `/${iconPath}`;
 }
 
 function shareCard(title, description, accent, language = "hr", category = "") {
