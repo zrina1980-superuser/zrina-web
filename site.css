@@ -134,7 +134,10 @@ html[data-theme="dark"] .topbar {
 .nav .lang-link { font-family: var(--mono); font-size: .8rem; border: 1px solid var(--cyan); color: var(--cyan); border-radius: 8px; padding: 3px 9px; }
 .mobile-nav { display: none; }
 .theme-toggle {
-  display: inline-flex; align-items: center; justify-content: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 40px; height: 40px; padding: 0;
   background: transparent; border: 1px solid var(--line); border-radius: 8px;
   cursor: pointer; color: var(--muted); transition: all .3s ease;
@@ -146,19 +149,24 @@ html[data-theme="dark"] .topbar {
   background: color-mix(in srgb, var(--cyan) 8%, transparent);
 }
 .theme-toggle svg {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform-origin: center;
   width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.5;
   transition: transform .3s ease, opacity .3s ease;
+  margin: -10px 0 0 -10px;
 }
-.theme-toggle .sun-icon { opacity: 1; transform: rotate(0deg) scale(1); }
-.theme-toggle .moon-icon { opacity: 0; transform: rotate(-180deg) scale(0); }
-.theme-toggle.dark .sun-icon { opacity: 0; transform: rotate(180deg) scale(0); }
-.theme-toggle.dark .moon-icon { opacity: 1; transform: rotate(0deg) scale(1); }
+.theme-toggle .sun-icon { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+.theme-toggle .moon-icon { opacity: 0; transform: translate(0, 0) rotate(-180deg) scale(0); }
+.theme-toggle.dark .sun-icon { opacity: 0; transform: translate(0, 0) rotate(180deg) scale(0); }
+.theme-toggle.dark .moon-icon { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
 
 .theme-toggle-mobile {
   display: none;
-  width: 100%; gap: 8px; height: auto;
+  gap: 8px; height: auto;
   flex-direction: row-reverse; justify-content: flex-start;
   padding: 8px 12px;
+  width: 100%;
 }
 .theme-toggle-mobile span { flex: 1; }
 
