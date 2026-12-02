@@ -57,7 +57,7 @@
     const isDark = html.getAttribute("data-theme") === "dark" || (html.getAttribute("data-theme") === null && prefersDark.matches);
     return isDark 
       ? { dot: "rgba(0,240,255,.7)", line: "rgba(168,85,247,{alpha})" }
-      : { dot: "rgba(8,145,178,.5)", line: "rgba(147,51,234,{alpha})" };
+      : { dot: "rgba(6,182,212,.5)", line: "rgba(79,70,229,{alpha})" };
   }
   
   function resize() {
