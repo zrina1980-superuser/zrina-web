@@ -7,7 +7,7 @@ function shouldPublish(now = new Date()) {
     hourCycle: "h23"
   }).format(now));
   const today = getTodayInZagreb(now);
-  return hour === 8 && posts.some((post) => post.date === today);
+  return Number(hour) >= 8 && posts.some((post) => post.date === today);
 }
 
 module.exports = { shouldPublish };
